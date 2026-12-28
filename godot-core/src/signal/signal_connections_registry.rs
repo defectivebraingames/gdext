@@ -100,6 +100,8 @@ pub(crate) fn store_custom_callable_connection(
 /// (Running it multiple times is safe, but has no effect.)
 pub(crate) fn prune_stored_signal_connections() {
     SIGNAL_CONNECTIONS_REGISTRY.with_borrow_mut(|connection_registry| {
+        // When the editor closes, the objects are freed before this library is unloaded. Nothing is lost then.
+        prune_stale_connections(connection_registry);
         if connection_registry.is_empty() {
             return;
         }
